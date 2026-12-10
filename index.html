@@ -6,136 +6,126 @@
 <title>Arquitectura vernácula mexicana</title>
 <meta name="description" content="Atlas interactivo de la arquitectura vernácula de México: relieve, clima, vegetación y tipologías de vivienda tradicional por estado.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,500;1,400&family=Libre+Franklin:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,700;1,400&family=Inter:wght@300&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday, académico y sereno
-   IDEA una lámina del atlas de la tesis: papel blanco, marco punteado, leyendas en tipografía de libro
-   PICTURE el mapa de México con capas que se encienden, y los estados como zonas que se tocan
-   COLOUR papel blanco, tinta casi negra, banda gris carbón, caqui del clima tropical, rosa de la selva
-   TYPE Crimson Pro, serif de libro más delgada que el Dutch 801 de la tesis; itálica solo en el nombre del estado; Libre Franklin para rótulos chicos
-   LAYOUT laptop: mapa ancho a la izquierda y columna de capas y ficha del estado a la derecha; teléfono: mapa, capas, ficha */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1d1d1d);--ink:light-dark(#1c1c1c,#ececea);--mut:light-dark(#6b6b66,#a9a9a3);--rule:light-dark(#d6d6d1,#3a3a38);--band:light-dark(#ffffff,#2b2b2b);--bandink:light-dark(#1c1c1c,#f2f1ec);--bandmut:light-dark(#55554f,#cfcec8);--paper:#ffffff;--khaki:#afa98a;--rose:#c28886;--soft:light-dark(#f4f3ef,#262625)}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+/* VOICE académico y sereno, como el sitio de un despacho de arquitectura
+   IDEA una lámina del atlas de la tesis: papel blanco, mapa a todo lo ancho, leyenda debajo
+   PICTURE el mapa de México con capas que se encienden; los estados abren su ficha flotante
+   COLOUR blanco, tinta #121212, gris medio para texto, caqui, rosa y rojo de las tipologías
+   TYPE título y nombre del estado en Dutch801 (respaldo Tinos); todo lo demás en Helvetica Light (respaldo Inter 300)
+   LAYOUT título centrado, pestañas Mapa | Climas, mapa centrado a todo lo ancho, capas en fila debajo */
+@font-face{font-family:"D801";src:local("Dutch801 Rm BT Bold"),local("Dutch801RmBT-Bold"),local("Dutch801 BT Bold"),local("Dutch801BT-Bold");font-weight:700;font-style:normal}
+@font-face{font-family:"D801";src:local("Dutch801 Rm BT Italic"),local("Dutch801RmBT-Italic"),local("Dutch801 BT Italic"),local("Dutch801BT-Italic");font-weight:400;font-style:italic}
+@font-face{font-family:"HL";src:local("Helvetica Neue Light"),local("HelveticaNeue-Light"),local("Helvetica Light"),local("Helvetica-Light");font-weight:300}
+:root{color-scheme:light;--ink:#121212;--txt:#5f6168;--mut:#8a8c92;--rule:#e2e2df;--rose:#c28886;--red:#ce181e;--soft:#f6f6f4;--sans:HL,"Helvetica Neue",Helvetica,Inter,Arial,sans-serif;--serif:D801,Tinos,"Times New Roman",serif}
 *{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:18px/1.55 "Crimson Pro","Times New Roman",serif;margin:0;overflow-x:clip}
-.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-header{background:var(--band);color:var(--bandink);border-bottom:1px solid var(--rule);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.4rem);padding-bottom:2rem}
-.in{max-width:1320px;margin:0 auto}
-h1{font-weight:400;font-size:clamp(38px,5.4vw,60px);line-height:1.05;letter-spacing:-.01em;margin:0 0 .6rem}
-header p{margin:0;max-width:62ch;color:var(--bandmut)}
-.lab{font:600 13px/1.3 "Libre Franklin",Arial,sans-serif;color:var(--mut)}
-main{padding-block:28px 48px}
-.grid{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:960px){.grid{grid-template-columns:minmax(0,1fr) 340px}}
-.plate{background:var(--paper);border:1px dashed #bdbdb7;padding:10px;position:relative}
+html,body{background:#fff}
+body{color:var(--txt);font:300 16px/1.4 var(--sans);margin:0;overflow-x:clip}
+.pad{padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1500px;margin:0 auto}
+header{text-align:center;padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:4px}
+h1{font:700 clamp(26px,3vw,34px)/1.1 var(--serif);color:var(--ink);margin:0}
+nav{display:flex;justify-content:center;margin:14px 0 0}
+nav button{font:300 16px/1 var(--sans);color:#3f424b;background:none;border:0;padding:4px 18px;cursor:pointer;border-left:1px solid #cfd0d3;min-height:34px}
+nav button:first-child{border-left:0}
+nav button[aria-selected=true]{color:var(--red)}
+nav button:hover{color:var(--ink)}
+.desc{max-width:62ch;margin:12px auto 0;font-size:16px;line-height:1.4}
+main{padding-block:14px 40px}
+.lab{font-size:14px;line-height:1.3;color:var(--mut)}
+.mapwrap{position:relative;max-width:1500px;margin:0 auto}
 .map{position:relative;aspect-ratio:1409/1020;width:100%}
 .map img,.map svg{position:absolute;inset:0;width:100%;height:100%;transition:opacity .35s}
 .map img.off{opacity:0}
 #relieve{opacity:.72}#relieve.off{opacity:0}
 .st{fill:transparent;stroke:transparent;stroke-width:1;cursor:pointer;vector-effect:non-scaling-stroke}
 .st:focus{outline:none}
-.st:focus-visible{stroke:#ce181e;stroke-width:2}
+.st:focus-visible{stroke:var(--red);stroke-width:2}
 .st:hover{fill:rgba(43,43,43,.08);stroke:#2b2b2b}
 .st.sel{fill:rgba(194,136,134,.22);stroke:#2b2b2b;stroke-width:2}
-.st.has{}
-.tip{position:absolute;pointer-events:none;background:#2b2b2b;color:#fff;font:600 13px/1.2 "Libre Franklin",Arial,sans-serif;padding:5px 8px;transform:translate(-50%,-130%);white-space:nowrap}
-.cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px}
-aside{display:flex;flex-direction:column;gap:22px}
-h2{font-size:25px;line-height:1.15;margin:0 0 10px;font-weight:500}
-.layer{border-top:1px solid var(--rule);padding:12px 0}
-.layer:last-child{border-bottom:1px solid var(--rule)}
-.sw{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:18px;min-height:44px}
-.sw input{appearance:none;width:22px;height:22px;border:1.5px solid var(--ink);margin:0;display:grid;place-content:center;flex:none;cursor:pointer}
-.sw input:checked::after{content:"";width:12px;height:12px;background:var(--ink)}
-.sw input:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
-.leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 0 34px}
-.leg span{display:flex;align-items:center;gap:6px;font-size:15px}
-.leg i{width:22px;height:14px;border:1px solid #9f9f9a;display:inline-block;background-size:cover;flex:none}
-.pres{display:flex;flex-wrap:wrap;gap:8px}
-.pres button{font:600 13px/1 "Libre Franklin",Arial,sans-serif;background:transparent;color:var(--ink);border:1px solid var(--ink);padding:10px 12px;min-height:40px;cursor:pointer}
-.pres button:hover,.pres button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.note{font-size:16px;margin:10px 0 0;font-style:italic;color:var(--mut)}
-.card{background:var(--soft);padding:18px}
-.card h2{font-style:italic;font-weight:400;font-size:30px}
+.tip{position:absolute;pointer-events:none;background:#2b2b2b;color:#fff;font:300 14px/1.2 var(--sans);padding:5px 8px;transform:translate(-50%,-130%);white-space:nowrap}
+.cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:6px}
+.card{background:rgba(246,246,244,.97);padding:16px 18px;margin-top:16px}
 .card[hidden]{display:none}
-@media(min-width:960px){.card{max-height:min(78vh,760px);overflow:auto}}
-.cl{margin:14px 0 4px;font-weight:700}
-.row{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:4px 10px;padding:9px 0;border-top:1px solid var(--rule)}
-.row b{font-variant-numeric:tabular-nums}
-.row small{display:block;font-size:14.5px;color:var(--mut);line-height:1.4}
+@media(min-width:900px){.card{position:absolute;top:2%;right:0;width:330px;max-height:52%;overflow:auto;margin:0;box-shadow:0 1px 0 var(--rule)}}
+.card h2{font:italic 400 27px/1.1 var(--serif);color:var(--ink);margin:2px 0 4px}
+.x{float:right;background:none;border:0;font:300 22px/1 var(--sans);color:var(--mut);cursor:pointer;padding:0 0 0 8px}
+.cl{margin:12px 0 2px;color:var(--ink);font-size:16px}
+.row{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:2px 8px;padding:7px 0;border-top:1px solid var(--rule);font-size:14px;line-height:1.3}
+.row b{font-weight:300;color:var(--red);font-variant-numeric:tabular-nums}
+.row span{color:var(--ink)}
+.row small{display:block;font-size:14px;color:var(--txt)}
 .dot{display:inline-block;width:10px;height:10px;margin-right:6px;border:1px solid #888;vertical-align:baseline}
-.clims{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:760px){.clims{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.clims h3{margin:0 0 6px;font-size:21px;font-weight:500}
-.clims p{margin:0;font-size:16px}
-section{border-top:1px solid var(--rule);padding-block:32px 8px}
-footer{background:var(--band);color:var(--bandmut);border-top:1px solid var(--rule);padding-block:22px;font-size:15px;margin-top:40px}
-footer a{color:var(--bandink)}
-.isos{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin-top:8px}
-.isos figure{margin:0}
-.isos .plate{display:flex;align-items:flex-end;justify-content:center;height:clamp(300px,34vw,400px)}
-.isos img{max-height:100%;width:auto;max-width:100%}
-.isos figcaption{margin-top:8px}
-.lead{max-width:68ch;margin:0 0 14px}
-@media(max-width:600px){.plate{padding:4px}.leg{margin-left:0}}
-@media(prefers-reduced-motion:reduce){.map img{transition:none}}
+.legend{display:grid;gap:18px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:22px;padding-top:16px;border-top:1px solid var(--rule)}
+.sw{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:18px;line-height:23px;color:var(--ink);min-height:32px}
+.sw input{appearance:none;width:16px;height:16px;border:1px solid var(--ink);margin:0;display:grid;place-content:center;flex:none;cursor:pointer}
+.sw input:checked::after{content:"";width:8px;height:8px;background:var(--ink)}
+.sw input:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:4px 0 0 26px}
+.leg span{display:flex;align-items:center;gap:6px;font-size:14px;line-height:18px}
+.leg i{width:18px;height:12px;border:1px solid #a7a7a2;display:inline-block;background-size:cover;flex:none}
+.cmp{margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.pres{display:flex;flex-wrap:wrap;gap:6px}
+.pres button{font:300 14px/1.1 var(--sans);background:transparent;color:var(--ink);border:1px solid #c9cacd;padding:8px 12px;min-height:34px;cursor:pointer}
+.pres button:hover,.pres button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.note{font-size:14px;margin:8px 0 0;flex-basis:100%}
+.clims{display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.clims{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.clims h3{margin:0 0 6px;font:300 18px/23.4px var(--sans);color:var(--ink)}
+.clims p{margin:0}
+.clims figure{margin:16px 0 0}
+.clims .fig{display:flex;align-items:center;justify-content:center;height:clamp(280px,30vw,420px)}
+.clims .fig img{max-height:100%;max-width:100%;width:auto}
+.clims figcaption{margin-top:6px}
+.view[hidden]{display:none}
+footer{border-top:1px solid var(--rule);padding-block:20px;font-size:14px;margin-top:24px}
+@media(max-width:600px){.leg{margin-left:0}nav button{padding:4px 14px}}
+.js .s1,.js .s2,.js .s3{opacity:0}
+.go .s1{animation:fade .7s ease forwards}
+.go .s2{animation:fade .7s ease .7s forwards}
+.go .s3{animation:fade 1.1s ease 1.6s forwards}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.map img{transition:none}.go .s1,.go .s2,.go .s3{animation:none;opacity:1}}
 </style>
 </head>
 <body>
+<script>document.documentElement.classList.add('js')</script>
 <header class="pad"><div class="in">
-<h1>Arquitectura vernácula mexicana</h1>
-<p>Enciende y apaga las capas para ver cómo el relieve define el clima, cómo el clima define la vegetación y, por ende, por qué la vivienda tradicional de cada región se construye como se construye. Toca un estado para ver sus tipologías.</p>
+<h1 class="s2">Arquitectura vernácula mexicana</h1>
+<nav class="s2" role="tablist">
+  <button type="button" role="tab" id="tab-mapa" aria-selected="true" data-v="mapa">Mapa</button>
+  <button type="button" role="tab" id="tab-climas" aria-selected="false" data-v="climas">Climas</button>
+</nav>
+<p class="desc s3">Enciende y apaga las capas para ver cómo el relieve define el clima, cómo el clima define la vegetación y, por ende, por qué la vivienda tradicional de cada región se construye como se construye. Toca un estado para ver sus tipologías.</p>
 </div></header>
 
 <main class="pad"><div class="in">
-<div class="grid">
-  <div>
-    <div class="plate">
-      <div class="map" id="map">
-        <img id="relieve" src="relieve.png" alt="Relieve de México">
-        <img id="clima" src="clima.png" alt="Climas de México">
-        <img id="vegetacion" src="vegetacion.png" alt="Vegetación de México" class="off">
-        <img id="base" src="base.png" alt="">
-        <img id="tipologias" src="tipologias.png" alt="Localización de tipologías numeradas">
-        <svg id="states" viewBox="0 0 1409 1020" aria-label="Estados de México"></svg>
-        <div class="tip" id="tip" hidden></div>
-      </div>
+<div class="view" id="v-mapa">
+  <div class="mapwrap">
+    <div class="map s1" id="map">
+      <img id="relieve" src="relieve.png" alt="Relieve de México" class="off">
+      <img id="clima" src="clima.png" alt="Climas de México">
+      <img id="vegetacion" src="vegetacion.png" alt="Vegetación de México" class="off">
+      <img id="base" src="base.png" alt="">
+      <img id="tipologias" src="tipologias.png" alt="Localización de tipologías numeradas" class="off">
+      <svg id="states" viewBox="0 0 1409 1020" aria-label="Estados de México"></svg>
+      <div class="tip" id="tip" hidden></div>
     </div>
-    <div class="cap"><span class="lab">Mapas: elaboración propia con base en el mapa digital de México, INEGI.</span><span class="lab">Los números corresponden a la tabla de tipologías.</span></div>
+    <div class="card" id="card" aria-live="polite" hidden></div>
   </div>
-
-  <aside>
-    <div>
-      <h2>Capas</h2>
-      <div id="layers"></div>
-    </div>
-    <div>
-      <div class="lab" style="margin-bottom:8px">Comparar</div>
-      <div class="pres" id="pres"></div>
-      <p class="note" id="note"></p>
-    </div>
-    <div class="card" id="card" aria-live="polite"></div>
-  </aside>
+  <div class="s2">
+    <div class="cap"><span class="lab">Mapas: elaboración propia con base en el mapa digital de México, INEGI.</span><span class="lab">Los números corresponden a la tabla de tipologías.</span></div>
+    <div class="legend" id="layers"></div>
+    <div class="cmp"><span class="lab">Comparar</span><div class="pres" id="pres"></div><p class="note" id="note"></p></div>
+  </div>
 </div>
 
-<section>
-  <h2>Tres climas, tres maneras de construir</h2>
+<div class="view" id="v-climas" hidden>
   <div class="clims" id="clims"></div>
-</section>
-<section>
-  <h2>Ventilación y estructura</h2>
-  <p class="lead">Isométricos de la tesis: la vivienda se arma, se separa en sus partes y las flechas siguen el paso del aire a través de muros, entrepisos y cubiertas.</p>
-  <div class="isos">
-    <figure><div class="plate"><img src="iso-amuzgos.gif" alt="Vivienda amuzga que se separa en cubierta de paja y muro de bajareque, con aire que la atraviesa" loading="lazy"></div><figcaption class="lab">Vivienda amuzga · Oaxaca</figcaption></figure>
-    <figure><div class="plate"><img src="iso-amuzgos-estructura.gif" alt="Estructura de la vivienda amuzga: armazón cónico y horcones" loading="lazy"></div><figcaption class="lab">Estructura amuzga · Oaxaca</figcaption></figure>
-    <figure><div class="plate"><img src="iso-tarahumara.gif" alt="Vivienda tarahumara que se separa en techo de tejamanil, estructura, tapanco y muros, con flechas de ventilación" loading="lazy"></div><figcaption class="lab">Vivienda tarahumara · Chihuahua</figcaption></figure>
-    <figure><div class="plate"><img src="iso-tzotzil.gif" alt="Vivienda tzotzil que se separa en cubierta, estructura y muros, con flechas de ventilación" loading="lazy"></div><figcaption class="lab">Vivienda tzotzil · Altos de Chiapas</figcaption></figure>
-  </div>
-</section>
+</div>
 </div></main>
 
-<footer class="pad"><div class="in">Javier García Hernández · <i>Arquitecturas tradicionales atemporales</i>, tesis de licenciatura, Facultad de Arquitectura, UNAM.</div></footer>
+<footer class="pad s2"><div class="in">Javier García Hernández · <i>Arquitecturas tradicionales atemporales</i>, tesis de licenciatura, Facultad de Arquitectura, UNAM.</div></footer>
 
 <script>
 {
@@ -158,47 +148,58 @@ const P=[
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const sw=v=>v.startsWith('data:')?`background-image:url(${v})`:`background:${v}`;
-$('layers').innerHTML=L.map(l=>`<div class="layer"><label class="sw"><input type="checkbox" id="chk-${l.id}">${l.n}</label>${l.leg.length?`<div class="leg">${l.leg.map(([a,c])=>`<span><i style="${sw(c)}"></i>${a}</span>`).join('')}</div>`:'<div class="leg"><span>Viviendas registradas en la tesis, numeradas</span></div>'}</div>`).join('');
+$('layers').innerHTML=L.map(l=>`<div><label class="sw"><input type="checkbox" id="chk-${l.id}">${l.n}</label>${l.leg.length?`<div class="leg">${l.leg.map(([a,c])=>`<span><i style="${sw(c)}"></i>${a}</span>`).join('')}</div>`:'<div class="leg"><span>Viviendas registradas, numeradas</span></div>'}</div>`).join('');
 const set=(id,on)=>{$(id).classList.toggle('off',!on);$('chk-'+id).checked=on};
 L.forEach(l=>{set(l.id,!$(l.id).classList.contains('off'));$('chk-'+l.id).addEventListener('change',e=>{set(l.id,e.target.checked);mark(-1)})});
 $('pres').innerHTML=P.map((p,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${p.n}</button>`).join('');
 const mark=i=>{document.querySelectorAll('#pres button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===i)));$('note').textContent=i>=0?P[i].t:'Elige una comparación o combina las capas a tu gusto.'};
 $('pres').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=P[+b.dataset.i];L.forEach(l=>set(l.id,p.on.includes(l.id)));mark(+b.dataset.i)});
-mark(0);
+mark(-1);
 
 const by={};T.forEach(t=>(by[t[2]]=by[t[2]]||[]).push(t));
 const order=['Tropical lluvioso','Templado','Seco'];
+const card=$('card');
 function show(name){
   const list=by[name]||[];
-  const card=$('card');
   if(!list.length){card.hidden=true;card.innerHTML='';return}
   card.hidden=false;
-  let h=`<div class="lab">Estado</div><h2>${esc(name)}</h2>`;
-  {
-    h+=`<div class="lab">${list.length} ${list.length===1?'tipología registrada':'tipologías registradas'}</div>`;
-    order.forEach(c=>{const g=list.filter(t=>t[7]===c);if(!g.length)return;
-      h+=`<div class="cl"><span class="dot" style="background:${CL[c]}"></span>${esc(c)}</div>`+g.map(t=>`<div class="row"><b>${esc(t[0])}</b><div>${esc(t[1])}<small>Muros: ${esc(t[3])} · Techo: ${esc(t[4])} · Forma: ${esc(t[5])}${t[6]?' · '+esc(t[6]):''}</small></div></div>`).join('')});
-  }
-  $('card').innerHTML=h;
+  let h=`<button class="x" type="button" aria-label="Cerrar">×</button><div class="lab">Estado</div><h2>${esc(name)}</h2><div class="lab">${list.length} ${list.length===1?'tipología registrada':'tipologías registradas'}</div>`;
+  order.forEach(c=>{const g=list.filter(t=>t[7]===c);if(!g.length)return;
+    h+=`<div class="cl"><span class="dot" style="background:${CL[c]}"></span>${esc(c)}</div>`+g.map(t=>`<div class="row"><b>${esc(t[0])}</b><div><span>${esc(t[1])}</span><small>Muros: ${esc(t[3])} · Techo: ${esc(t[4])} · Forma: ${esc(t[5])}${t[6]?' · '+esc(t[6]):''}</small></div></div>`).join('')});
+  card.innerHTML=h;
 }
-function hint(){$('card').hidden=false;$('card').innerHTML=`<div class="lab">Ficha</div><h2>Toca un estado</h2><p style="margin:0">Verás las viviendas tradicionales que registra la tesis en ese estado, con sus muros, techos y formas. En total son ${T.length} tipologías en ${Object.keys(by).length} estados.</p>`}
 
 fetch('estados.json').then(r=>r.json()).then(S=>{
   const svg=$('states');
-  svg.innerHTML=S.map(s=>`<path class="st${by[s.n]?' has':''}" d="${esc(s.d)}" data-n="${esc(s.n)}" tabindex="0" role="button" aria-label="${esc(s.n)}"></path>`).join('');
+  svg.innerHTML=S.map(s=>`<path class="st" d="${esc(s.d)}" data-n="${esc(s.n)}" tabindex="0" role="button" aria-label="${esc(s.n)}"></path>`).join('');
   const tip=$('tip'),map=$('map');
-  const pick=el=>{svg.querySelectorAll('.sel').forEach(p=>p.classList.remove('sel'));el.classList.add('sel');show(el.dataset.n)};
-  svg.addEventListener('click',e=>{const p=e.target.closest('.st');if(!p)return;e.preventDefault();if(p.classList.contains('sel')&&!$('card').hidden)return;pick(p)});
+  const toggle=el=>{
+    const was=el.classList.contains('sel');
+    svg.querySelectorAll('.sel').forEach(p=>p.classList.remove('sel'));
+    if(was){card.hidden=true;card.innerHTML='';return}
+    el.classList.add('sel');show(el.dataset.n);
+  };
+  svg.addEventListener('click',e=>{const p=e.target.closest('.st');if(!p)return;e.preventDefault();toggle(p)});
   svg.addEventListener('mousedown',e=>{if(e.target.closest('.st'))e.preventDefault()});
-  svg.addEventListener('keydown',e=>{const p=e.target.closest('.st');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(p)}});
+  svg.addEventListener('keydown',e=>{const p=e.target.closest('.st');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(p)}});
   svg.addEventListener('pointermove',e=>{const p=e.target.closest('.st');if(!p||e.pointerType!=='mouse'){tip.hidden=true;return}const r=map.getBoundingClientRect();tip.hidden=false;tip.textContent=p.dataset.n+(by[p.dataset.n]?' · '+by[p.dataset.n].length:'');tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px'});
   svg.addEventListener('pointerleave',()=>tip.hidden=true);
-  const first=svg.querySelector('[data-n="Oaxaca"]');if(first)pick(first);
-}).catch(()=>{hint();$('card').insertAdjacentHTML('beforeend','<p class="note">No se pudieron cargar los estados.</p>')});
-hint();
+  card.addEventListener('click',e=>{if(e.target.closest('.x')){svg.querySelectorAll('.sel').forEach(p=>p.classList.remove('sel'));card.hidden=true;card.innerHTML=''}});
+}).catch(()=>{card.insertAdjacentHTML('beforeend','<p class="note">No se pudieron cargar los estados.</p>')});
 
 const CT={'Tropical lluvioso':'Abarca las costas al sur del Trópico de Cáncer, el Istmo de Tehuantepec y el Sureste: alta humedad, temperaturas elevadas y lluvias todo el año. Predominan los muros de bahareque y adobe, y los techos de paja.','Templado':'Coincide con las zonas más altas: sierras madres Oriental y Occidental y valles centrales. Los muros de adobe y piedra retienen el calor, evitan su entrada en verano y su salida en invierno.','Seco':'Árido, con pocas lluvias y temperaturas extremas entre el día y la noche, sobre todo al norte del Trópico de Cáncer. Domina el adobe y el techo plano, por la escasez de lluvia y de madera.'};
-$('clims').innerHTML=order.map(c=>`<div><h3><span class="dot" style="background:${CL[c]}"></span>${c}</h3><p>${CT[c]}</p><p class="lab" style="margin-top:8px">${T.filter(t=>t[7]===c).length} tipologías</p></div>`).join('');
+const ISO={'Tropical lluvioso':['iso-amuzga.gif','Vivienda amuzga y su estructura · Oaxaca','Vivienda amuzga que se separa en cubierta y muro, luego muestra su estructura de horcones, con aire que la atraviesa'],'Templado':['iso-tarahumara.gif','Vivienda tarahumara · Chihuahua','Vivienda tarahumara que se separa en techo de tejamanil, estructura, tapanco y muros, con flechas de ventilación'],'Seco':['iso-patio.gif','Patio de aire fresco en zonas cálidas','Patio con vegetación que refresca el aire antes de cruzar la habitación y salir por la ventana']};
+$('clims').innerHTML=order.map(c=>`<div><h3><span class="dot" style="background:${CL[c]}"></span>${c}</h3><p>${CT[c]}</p><p class="lab" style="margin-top:6px">${T.filter(t=>t[7]===c).length} tipologías registradas</p><figure><div class="fig"><img src="${ISO[c][0]}" alt="${ISO[c][2]}" loading="lazy"></div><figcaption class="lab">${ISO[c][1]}</figcaption></figure></div>`).join('');
+
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
+  $('v-mapa').hidden=b.dataset.v!=='mapa';$('v-climas').hidden=b.dataset.v!=='climas';
+  $('v-climas').querySelectorAll('img').forEach(i=>{i.loading='eager'});
+});
+
+let started=false;const go=()=>{if(started)return;started=true;document.body.classList.add('go')};
+const ci=$('clima');if(ci.complete)go();else{ci.addEventListener('load',go);ci.addEventListener('error',go)}
+setTimeout(go,1500);
 }
 </script>
 </body>
