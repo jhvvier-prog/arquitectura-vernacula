@@ -33,7 +33,8 @@ nav button:hover{color:var(--ink)}
 .desc{max-width:62ch;margin:12px auto 0;font-size:16px;line-height:1.4}
 main{padding-block:14px 40px}
 .lab{font-size:14px;line-height:1.3;color:var(--mut)}
-.mapwrap{position:relative;max-width:1500px;margin:0 auto}
+.mapwrap{position:relative;width:75%;max-width:1125px;margin:0 auto}
+@media(max-width:760px){.mapwrap{width:100%}}
 .map{position:relative;aspect-ratio:1409/1020;width:100%}
 .map img,.map svg{position:absolute;inset:0;width:100%;height:100%;transition:opacity .35s}
 .map img.off{opacity:0}
