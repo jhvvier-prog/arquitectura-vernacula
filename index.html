@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arquitectura vernácula mexicana</title>
+<meta name="description" content="Atlas interactivo de la arquitectura vernácula de México: relieve, clima, vegetación y tipologías de vivienda tradicional por estado.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,500;1,400&family=Libre+Franklin:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, académico y sereno
+   IDEA una lámina del atlas de la tesis: papel blanco, marco punteado, leyendas en tipografía de libro
+   PICTURE el mapa de México con capas que se encienden, y los estados como zonas que se tocan
+   COLOUR papel blanco, tinta casi negra, banda gris carbón, caqui del clima tropical, rosa de la selva
+   TYPE Crimson Pro, serif de libro más delgada que el Dutch 801 de la tesis; itálica solo en el nombre del estado; Libre Franklin para rótulos chicos
+   LAYOUT laptop: mapa ancho a la izquierda y columna de capas y ficha del estado a la derecha; teléfono: mapa, capas, ficha */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1d1d1d);--ink:light-dark(#1c1c1c,#ececea);--mut:light-dark(#6b6b66,#a9a9a3);--rule:light-dark(#d6d6d1,#3a3a38);--band:light-dark(#ffffff,#2b2b2b);--bandink:light-dark(#1c1c1c,#f2f1ec);--bandmut:light-dark(#55554f,#cfcec8);--paper:#ffffff;--khaki:#afa98a;--rose:#c28886;--soft:light-dark(#f4f3ef,#262625)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.55 "Crimson Pro","Times New Roman",serif;margin:0;overflow-x:clip}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--band);color:var(--bandink);border-bottom:1px solid var(--rule);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.4rem);padding-bottom:2rem}
+.in{max-width:1320px;margin:0 auto}
+h1{font-weight:400;font-size:clamp(38px,5.4vw,60px);line-height:1.05;letter-spacing:-.01em;margin:0 0 .6rem}
+header p{margin:0;max-width:62ch;color:var(--bandmut)}
+.lab{font:600 13px/1.3 "Libre Franklin",Arial,sans-serif;color:var(--mut)}
+main{padding-block:28px 48px}
+.grid{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.grid{grid-template-columns:minmax(0,1fr) 340px}}
+.plate{background:var(--paper);border:1px dashed #bdbdb7;padding:10px;position:relative}
+.map{position:relative;aspect-ratio:1409/1020;width:100%}
+.map img,.map svg{position:absolute;inset:0;width:100%;height:100%;transition:opacity .35s}
+.map img.off{opacity:0}
+#relieve{opacity:.72}#relieve.off{opacity:0}
+.st{fill:transparent;stroke:transparent;stroke-width:1;cursor:pointer;vector-effect:non-scaling-stroke}
+.st:focus{outline:none}
+.st:focus-visible{stroke:#ce181e;stroke-width:2}
+.st:hover{fill:rgba(43,43,43,.08);stroke:#2b2b2b}
+.st.sel{fill:rgba(194,136,134,.22);stroke:#2b2b2b;stroke-width:2}
+.st.has{}
+.tip{position:absolute;pointer-events:none;background:#2b2b2b;color:#fff;font:600 13px/1.2 "Libre Franklin",Arial,sans-serif;padding:5px 8px;transform:translate(-50%,-130%);white-space:nowrap}
+.cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px}
+aside{display:flex;flex-direction:column;gap:22px}
+h2{font-size:25px;line-height:1.15;margin:0 0 10px;font-weight:500}
+.layer{border-top:1px solid var(--rule);padding:12px 0}
+.layer:last-child{border-bottom:1px solid var(--rule)}
+.sw{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:18px;min-height:44px}
+.sw input{appearance:none;width:22px;height:22px;border:1.5px solid var(--ink);margin:0;display:grid;place-content:center;flex:none;cursor:pointer}
+.sw input:checked::after{content:"";width:12px;height:12px;background:var(--ink)}
+.sw input:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 0 34px}
+.leg span{display:flex;align-items:center;gap:6px;font-size:15px}
+.leg i{width:22px;height:14px;border:1px solid #9f9f9a;display:inline-block;background-size:cover;flex:none}
+.pres{display:flex;flex-wrap:wrap;gap:8px}
+.pres button{font:600 13px/1 "Libre Franklin",Arial,sans-serif;background:transparent;color:var(--ink);border:1px solid var(--ink);padding:10px 12px;min-height:40px;cursor:pointer}
+.pres button:hover,.pres button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.note{font-size:16px;margin:10px 0 0;font-style:italic;color:var(--mut)}
+.card{background:var(--soft);padding:18px}
+.card h2{font-style:italic;font-weight:400;font-size:30px}
+.card[hidden]{display:none}
+@media(min-width:960px){.card{max-height:min(78vh,760px);overflow:auto}}
+.cl{margin:14px 0 4px;font-weight:700}
+.row{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:4px 10px;padding:9px 0;border-top:1px solid var(--rule)}
+.row b{font-variant-numeric:tabular-nums}
+.row small{display:block;font-size:14.5px;color:var(--mut);line-height:1.4}
+.dot{display:inline-block;width:10px;height:10px;margin-right:6px;border:1px solid #888;vertical-align:baseline}
+.clims{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.clims{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.clims h3{margin:0 0 6px;font-size:21px;font-weight:500}
+.clims p{margin:0;font-size:16px}
+section{border-top:1px solid var(--rule);padding-block:32px 8px}
+footer{background:var(--band);color:var(--bandmut);border-top:1px solid var(--rule);padding-block:22px;font-size:15px;margin-top:40px}
+footer a{color:var(--bandink)}
+.isos{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin-top:8px}
+.isos figure{margin:0}
+.isos .plate{display:flex;align-items:flex-end;justify-content:center;height:clamp(300px,34vw,400px)}
+.isos img{max-height:100%;width:auto;max-width:100%}
+.isos figcaption{margin-top:8px}
+.lead{max-width:68ch;margin:0 0 14px}
+@media(max-width:600px){.plate{padding:4px}.leg{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.map img{transition:none}}
+</style>
+</head>
+<body>
+<header class="pad"><div class="in">
+<h1>Arquitectura vernácula mexicana</h1>
+<p>Enciende y apaga las capas para ver cómo el relieve define el clima, cómo el clima define la vegetación y, por ende, por qué la vivienda tradicional de cada región se construye como se construye. Toca un estado para ver sus tipologías.</p>
+</div></header>
+
+<main class="pad"><div class="in">
+<div class="grid">
+  <div>
+    <div class="plate">
+      <div class="map" id="map">
+        <img id="relieve" src="relieve.png" alt="Relieve de México">
+        <img id="clima" src="clima.png" alt="Climas de México">
+        <img id="vegetacion" src="vegetacion.png" alt="Vegetación de México" class="off">
+        <img id="base" src="base.png" alt="">
+        <img id="tipologias" src="tipologias.png" alt="Localización de tipologías numeradas">
+        <svg id="states" viewBox="0 0 1409 1020" aria-label="Estados de México"></svg>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+    </div>
+    <div class="cap"><span class="lab">Mapas: elaboración propia con base en el mapa digital de México, INEGI.</span><span class="lab">Los números corresponden a la tabla de tipologías.</span></div>
+  </div>
+
+  <aside>
+    <div>
+      <h2>Capas</h2>
+      <div id="layers"></div>
+    </div>
+    <div>
+      <div class="lab" style="margin-bottom:8px">Comparar</div>
+      <div class="pres" id="pres"></div>
+      <p class="note" id="note"></p>
+    </div>
+    <div class="card" id="card" aria-live="polite"></div>
+  </aside>
+</div>
+
+<section>
+  <h2>Tres climas, tres maneras de construir</h2>
+  <div class="clims" id="clims"></div>
+</section>
+<section>
+  <h2>Ventilación y estructura</h2>
+  <p class="lead">Isométricos de la tesis: la vivienda se arma, se separa en sus partes y las flechas siguen el paso del aire a través de muros, entrepisos y cubiertas.</p>
+  <div class="isos">
+    <figure><div class="plate"><img src="iso-amuzgos.gif" alt="Vivienda amuzga que se separa en cubierta de paja y muro de bajareque, con aire que la atraviesa" loading="lazy"></div><figcaption class="lab">Vivienda amuzga · Oaxaca</figcaption></figure>
+    <figure><div class="plate"><img src="iso-amuzgos-estructura.gif" alt="Estructura de la vivienda amuzga: armazón cónico y horcones" loading="lazy"></div><figcaption class="lab">Estructura amuzga · Oaxaca</figcaption></figure>
+    <figure><div class="plate"><img src="iso-tarahumara.gif" alt="Vivienda tarahumara que se separa en techo de tejamanil, estructura, tapanco y muros, con flechas de ventilación" loading="lazy"></div><figcaption class="lab">Vivienda tarahumara · Chihuahua</figcaption></figure>
+    <figure><div class="plate"><img src="iso-tzotzil.gif" alt="Vivienda tzotzil que se separa en cubierta, estructura y muros, con flechas de ventilación" loading="lazy"></div><figcaption class="lab">Vivienda tzotzil · Altos de Chiapas</figcaption></figure>
+  </div>
+</section>
+</div></main>
+
+<footer class="pad"><div class="in">Javier García Hernández · <i>Arquitecturas tradicionales atemporales</i>, tesis de licenciatura, Facultad de Arquitectura, UNAM.</div></footer>
+
+<script>
+{
+const SW=["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAIAAAAuOwkTAAABL0lEQVR4Xt1VMW6DMBR9VIkXJEssIKUgIVavXti4Rar0FOmdmiG+AQeocw97gcUTixcqBEVRFbDVig598/N7ft//fwd1XWMbRFHEOd9ZaznnXdcBCMPQx6tt2ziO15nGGKUUgB0hJEkSKSWAsix9DC6X9/P5zcmcDABIKYW4jgfWPbRWQggpPwA4Pay1Q4J7UWeCNM1GXac6AELIZOC8+Df4qM94cpbyl/j3BmP7+mCJOXTRQ2itlNJCXCmljLF1j7nRGWOU0nvy5m+wmCBNszTNgOFSzhKNA/RwjBwJnKM3Y4m5eYn+ykBrpfWwXX3g37vAVwKltFLaRx3A7eY7HNOy23ZdW2uLojgeXwDked40zUqO/Z6cTq+Hw3NVVetMY8y4roOt/+Sg73vP0v8Mn2eCfHRq8ucKAAAAAElFTkSuQmCC", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAIAAAAuOwkTAAAEO0lEQVR4Xq1VwW7iSBAtcDOJHWIimbAmGjOLI8UrgSJYCVYaH1hpNofMB+8cclkicQEpXIwUM4ODkggMARK3kgbsNqxMR5Y1sLd9J7u7uqqr3qvq2PPz883NDUQwn8/39vbi8TgArFYrtsN+d2K5XCKEOI6L7q7Xa9/3JUlCrus6jnN0lAIAURRPTk5ms+cfP76Loogx3tsAAN7eSD6fPz4+3o4xm836/btiscBxCACenp7G4xEh88PDw9lsFiwlk8nz83MAsCyr2/2u67qmaY7zkkodIRQYAADGuNFoaJoWroTIZDKz2fTx8VGW5W63CwBnZ2eKkhuPx4ZhBIlzHCdJaUlKVyrVRALd398jhCQpHfUlimIqJQ6Hg51Vqlb/QChh23apVPry5S9FyYVm7xckhHz48IH59TxvpxdJShMyZ1sPD/fdbtd1PVVVT09PEULlcnnnqSADQt7q9TohBAAo3e0dALQNmHfD6JRKpVqtRgi5urpiZ3ciyCAWi19cXLCCKEqOfRBCbNtOJFA2exKtFaXUMDrVakWS0gBQLpcppdvEAIDv09VqFfjieT60EEUxpFSW5fmcGEZHVVV2dwDo9XqplMi8M4RnKaXD4YCQeTotSVKa49B6vX7nIJTKcDjUNK3RaBSLBcbVdDoxjA7Gjqb9NplMul2zVvtzuxqWZXU6hizLgiA0my1N05LJJMeU6/s+O9But1kGuq6zD4CAW13Xe71eq9VEKFGpVMOtEBhjeQNBEFidN1csBvkBgOu6jDpWU9Zx0TsihEKGp9MJxjhqQAip1/+5vPwarXMupwwGgaaDAHQDQuayLP+XGJhZo9Gg1COECILw8aOiKAoAtFotVVV/4llRctfX14IgBAE4Lj4cDlKpVKdjhGRuo9frCQJfqdQYmZPJtF6vUxq0QqEQVCMKURQPDgRK/XeZEjLXtJxpmq1Ws1z+fafsbNsuFgtMNoqSi7ZrCEppu31j27YgCJ8+/drv3wWNRillyeq6DgBXV1e2bW9ngLETVSc7GLVkTYdQ4vLyaz6v3t7exuNcEODg4ICxjxCqVKrFYqHdbk+nk2iMh4d7UQwmbhSu67bbbdM0KaWmadbr9VxOKZfLCCFVVbNZ2fc3JWKznlHHROZ51LIsz6MAkE6nHefFMDrb00YQBF3XTfP227e/ZVmu1WrMAwOb/O+NNp1OTNP8/DkoEQCweed5rmXdMfkXi4WdGhNFsVKp7tQex6F4PP4egOcFx8HMDmNsWRabNiGTGGPTNLPZ7HaXMTIc5wUAok/IZsrFYqPRqNlsZjKZ0cjO51VKab9/l8n8EjparVaDwWCxmO/v857n8rzwUyoY4/F4BAD7+/xiMQ/Pvm0Qe319tSyLvasIIVacRCIRZr1arXzfD1cWiwWzZAa+7y+Xy8QG7A1fLBY8z8diMSaf2Hq93lnB/wv/ArNQIwQ/7mzOAAAAAElFTkSuQmCC", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAIAAAAuOwkTAAAEAUlEQVR4XrVUQU/bSBSeQqUsSDFcu/Yc2u0B7AsXFFtcuqjUnDgUzKXsBfMDCN1K2wv5BXGUc5Nqq+0Fp9cWGw7ZEuRJEyEOa6eHskLKTKWtGgU5V7rMyjzWOxvOvFPimXnvfd/73neLc45uMkZuMnkSt8/Ozo6Pj2+ozOTkJOr3+0dHR/wywjB0nGKl8gL+rqw8xljGWF5ZeQxfhiK4jDiO8/lNz9tNTyntcs4hc1Jgf38fzvL5TcgINzjnup7T9Rxj1LKWLWuZMZpmcd0duOy6O/DRcYoYy6o6Fccx59z3/UbjIJnBly9/MUYRQra9IcvK+rqtKJgxurq6grFSq9XK5XLzMsrlchRFpZJTrVYMw8heRiaTIYRcJ7ndbn/79neC4N27t9fhiw0yRjVtWtOmGaMiyjiOX736VcThujspesbY4eHhbYRQNpuF+tCIYRiMUUXB6+v2xMSEZa0ihMKwA3dse4MQYpqmomCE0Pz8PDw3DAMhBJch1cXFxdjYWILg9evfXHdHbFnXcxjLup7jnGvaNMaypk2LKCntBkEAzcb/RhAEYRhyfoV+YeFhs9lMEIyMjEL9tBfTNF++rJqmKTJbKjmlkpPNZgn5YFnW589MlhVCmpIkIYS2tvJv3tQQQkFAYDzj4+Ojo6MJglarBd1BK/BboJI+e/YzY1QUSaGwjbFcKGyHYQhK9bxdjGXTXEhTMcauZAp7YFnLGMuWtcw5t+11y1oWpQ0hzpDSLqVdmHA+v5n2lOaBPUgo+vix8/797ykbjNG9PR8hpCjYNBdFlmCGURTt7fmSJNn2hqqqnU4HyISxDwcM2XGKcRy77g5Q5Hm7+fwmMKaqUxjLjlNMhzy0jymZKTmQhzHWarUSBHfufP/kyZooMtNchN4Hg4HYEeg4VWoURbVaTVVVsXdCglrN9X3/7t17c3NzSYHEkv4PvFqtDAaDR49MTdN8f48QYlmrtZr79OkWQqhYdAhpXmpfBy2Z5qLve9VqRZImJElqNpNTxyklzQFFQRCkwFutD+LoRAtT1SlVnUo5cd1kY8CL0uedTge8r9/vt9vt/wqEYajruUJhm3NeKGzrei4MQ0q7YHPiTnneruMUhzR23VOfP/+l0ThICjQaB9e9KNXlkGWCxaZ7Xqm8cJwiLDAoFTac0u7CwsN6vZ4U8DwPVCSuQhqOUxQlBNsAzAztwVBt3/evzK7X+1oqOYqiiIJJh1apVEUfBLFZ1moURZSytbWf6vW6bW/AW9FjZmdnT09Pb/X7fUJIGP6xtLSEEDo5+fP+/R8yme983+90IhAlpVerNzMz0+v1MpnMgwc/VqsVhJCqaqZpEkLAgA3D6PW+fvp0ghDSNO38/PwfAMnnHxwYqkEAAAAASUVORK5CYII=", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAIAAAAuOwkTAAAAb0lEQVR4Xu3VMQrAIAyF4cQItYODhxG8/+QNpOcQrIOQ0rVLKuiWb9cn/yIyM+xka61XKdj7+hUi570FAOz9znn5gAnhiNEsv/dDB0SaSKSJRJpIpIlE2xO9Pxo7d6YkvmUaERqDY4zW2vThf4joAUYfFyZvkKq7AAAAAElFTkSuQmCC"];
+const T=[["No","Localización","Estado","Material muros","Techo","Forma","Tribu","Clima"],["1.a","Nunkiní","Campeche","Bahareque","Paja","Absidal","Maya","Tropical lluvioso"],["1.b","Cumpich","Campeche","Bahareque","Paja","Cónica","Nahuas","Tropical lluvioso"],["1.c","Tenabo","Campeche","Bahareque Horcones","Paja","4 aguas","Maya","Tropical lluvioso"],["2.a","Pijijiapan","Chiapas","Adobe","Teja de barro","2 aguas","","Tropical lluvioso"],["2.b","Chimalapa, región zoque","Chiapas","Bahareque","Paja","4 aguas","","Tropical lluvioso"],["2.c","Chenalhó","Chiapas","Bahareque Tablones verticales","Paja","4 aguas","","Tropical lluvioso"],["2.d","Lacanjá","Chiapas","Horcones Tablones","Paja","4 aguas Cónica","Lacandones","Tropical lluvioso"],["2.e","Nahá","Chiapas","Tablones","Paja","Dos aguas","Lacandones","Tropical lluvioso"],["2.f","Altos de Chiapas","Chiapas","Varas entrelazadas Adobe","Paja Zacate","Piramidal","Tzotzil","Tropical lluvioso"],["3","Taxco","Guerrero","Piedra","Teja de barro","1 pendiente 2 aguas 4 aguas","","Tropical lluvioso"],["4","Chililico","Hidalgo","Bahareque","Teja de barro","2 aguas","","Tropical lluvioso"],["5","Barra de navidad","Jalisco","Varas horizontales Horcones","Paja","4 aguas","","Tropical lluvioso"],["6.a","Jesús María","Nayarit","Piedra Ladrillo de adobe","Techo teja","2, 4 aguas","Región Cora","Tropical lluvioso"],["6.b","Lo de Marcos","Nayarit","Varas cubierta de palma","Paja","2 aguas","","Tropical lluvioso"],["7.a","San Pedro Amuzgos","Oaxaca","Bahareque","Paja","Cónica","Amuzgos","Tropical lluvioso"],["7.b","San José Estancia Grande","Oaxaca","Bahareque","Paja","Cónica","","Tropical lluvioso"],["7.c","Costa Chica","Oaxaca","Bahareque","Paja","4 aguas","","Tropical lluvioso"],["7.d","Pochutla","Oaxaca","Bahareque","Paja","4 aguas","Nahuas","Tropical lluvioso"],["7.e","Santa María del Mar","Oaxaca","Bahareque Horcones","Paja","Absidal","Región huave","Tropical lluvioso"],["7.f","San Mateo Río Hondo","Oaxaca","Barro","Paja","Cónica 4 aguas","","Tropical lluvioso"],["7.g","Santa María Zacatepec","Oaxaca","Horcones","Paja","Cónica","","Tropical lluvioso"],["7.h","San Felipe Usila","Oaxaca","Tablones verticales","Paja","4 aguas","","Tropical lluvioso"],["8.a","Tulum","Quintana Roo","Horcones","Paja","Absidal","Maya","Tropical lluvioso"],["8.b","Tepich","Quintana Roo","Varas horizontales","Paja","Absidal","","Tropical lluvioso"],["9.a","Ciudad Valles","San Luis Potosí","Bahareque Horcones","Paja","Absidal","Teenek","Tropical lluvioso"],["9.b","Región Huasteca","San Luis Potosí","Horcones","Paja","Absidal Cónica","","Tropical lluvioso"],["9.c","Aquismón","San Luis Potosí","Horcones","Paja","Cónica","Teenek","Tropical lluvioso"],["9.d","Axtla de terrazas","San Luis Potosí","Varas horizontales","Paja","4 aguas","Nahuas","Tropical lluvioso"],["10.a","Chametla, El Rosario","Sinaloa","Adobe","Paja","Absidal","","Tropical lluvioso"],["10.b","Cosalá","Sinaloa","Adobe","Terrado Teja de barro","Plano 2 aguas","","Tropical lluvioso"],["11.a","Tlacotalpan","Veracruz","Adobe","Teja de barro","2 aguas","","Tropical lluvioso"],["11.b","Sayula Alemán","Veracruz","Bahareque","Paja","2 aguas","","Tropical lluvioso"],["11.c","Cuenca del Papaloápan","Veracruz","Horcones","Paja","4 aguas Absidal","","Tropical lluvioso"],["11.d","Misantla","Veracruz","Tablones verticales","Paja","Absidal","","Tropical lluvioso"],["11.e","Antón, Lizardo","Veracruz","Troncos","Paja Teja de barro","2 aguas","","Tropical lluvioso"],["12.a","Dzidzantún","Yucatán","Bahareque","Paja","Absidal 4 aguas","Maya","Tropical lluvioso"],["12.b","Chemax","Yucatán","Bahareque","Paja","Absidal","Maya","Tropical lluvioso"],["12.c","Muchucuxcah","Yucatán","Bahareque","Paja","Absidal","Maya","Tropical lluvioso"],["12.e","Xuxcab","Yucatán","Bahareque","Paja","Absidal","Maya","Tropical lluvioso"],["12.d","Ticul","Yucatán","Horcones","Paja","Absidal","Maya","Tropical lluvioso"],["13","Región Nahua","Zacatecas","Palma","Paja","4 aguas","","Tropical lluvioso"],["14","San Cristóbal de las Casas","Chiapas","Adobe","Teja de barro","1 pendiente 2 aguas 4 aguas","Influencia Española","Templado"],["15","Norogachi","Chihuahua","Piedra","Tejamanil","2 aguas","Tarahumaras","Templado"],["16","Mesa de las tablas","Coahuila","Tablones","Tejamanil","2 aguas","","Templado"],["17.a","Amecameca","México","Adobe","Teja de barro","2 aguas","","Templado"],["17.b","Otumba","México","Piedra, adobe","Terrado","Plano","","Templado"],["18.a","San Miguel de Allende","Guanajuato","Ladrillo de adobe","Teja de barro","1 pendiente 2 aguas","","Templado"],["18.b","Guanajuato","Guanajuato","Piedra","Tejamanil","2 aguas","","Templado"],["18.c","Salamanca","Guanajuato","Piedra","Teja de barro","2 aguas","","Templado"],["19.a","Valle del mezquital","Hidalgo","Penca de Maguey Adobe Troncos de madera","Penca de Maguey Tejas de barro Tejamanil","2 aguas","Casa Hñañú","Templado"],["19.b","El Chico","Hidalgo","Troncos","Tejamanil","4 aguas","","Templado"],["20.a","San Sebastián del Oeste","Jalisco","Adobe","Teja de barro","2 aguas","","Templado"],["20.b","Tonalá","Jalisco","Adobe","Teja de barro","1 pendiente","","Templado"],["20.c","San Andrés Cohamiata","Jalisco","Adobe Piedra","Paja","2 aguas Cónica","","Templado"],["20.d","Mazamitla","Jalisco","Piedra","Teja de barro","1 pendiente 2 aguas","","Templado"],["20.e","Tuxpan de Bolaños","Jalisco","Piedra","Paja","2 aguas","Región Huichol","Templado"],["21.a","Zurumútaro","Michoacán","Adobe","Teja de barro","2 aguas","Construcciones franciscanas","Templado"],["21.b","Chilchota","Michoacán","Ladrillos de adobe","Teja de barro","2 aguas","","Templado"],["21.c","Capácuaro","Michoacán","Tablones","Tejamanil","2 aguas","Purépecha","Templado"],["21.d","Angahuan","Michoacán","Tablones ensamblados","Tejamanil","4 aguas","Purépecha","Templado"],["22","Tepoztlán","Morelos","Piedra","Teja de barro","1 pendiente 2 aguas","","Templado"],["23","Jala","Nayarit","Adobe con piedra pómez","Terrado Paja Teja de barro","Plano 2 aguas","","Templado"],["24","Laguna de Sánchez","Nuevo León","Troncos","Tejamanil","2 aguas","","Templado"],["25.a","Santa María del Tule","Oaxaca","Adobe","Teja de barro","1 pendiente","Nahuas","Templado"],["25.b","Santo Tomás Tamazulapan","Oaxaca","Adobe Piedra laja","Teja de barro","Plano","","Templado"],["25.c","Huautla","Oaxaca","Tablones verticales Piedra","Paja","2 aguas 4 aguas","","Templado"],["25.d","Totontepec","Oaxaca","Troncos","Paja","4 aguas","Región Mixe","Templado"],["25.e","San Andrés Chicahuaxtla","Oaxaca","Troncos","Tejamanil","2 aguas","","Templado"],["26.a","San Andrés Payuca","Puebla","Tapial","Terrado Teja de barro","Plano 2 aguas","","Templado"],["26.b","Tepeyahualco","Puebla","Tapias de cal y piedra poma","Terrado","Plano","","Templado"],["26.c","San Pablito, Pahuatlán","Puebla","Troncos","Paja","2 aguas","","Templado"],["26.d","Sierra Norte de Puebla","Puebla","Troncos","Tejamanil","4 aguas","","Templado"],["27","Sierra Gorda","Querétaro","Tablones verticales","Tejamanil Paja","Absidal","Pames","Templado"],["28","Badiraguato","Sinaloa","Piedra","Paja","2 aguas","","Templado"],["29","Sanctorum","Tlaxcala","Adobe encalado Tapiales Muros de piedra","Teja de barro","1 pendiente","","Templado"],["30.a","Pueblo Nuevo","Baja California","Adobe sentado Adobe parado","Tejamanil","2 aguas","Diversos grupos de México","Seco"],["30.b","Valle de Mexicali","Baja California","Varas con Ramaje de cachanilla y carrizo","Ramaje de cachanilla y carrizo","2 aguas","Cucapá","Seco"],["31","San Javier, Loreto","Baja California Sur","Piedra y barro","Paja","2 aguas","","Seco"],["32.a","Dr Belisario Dominguez","Chihuahua","Adobe","Terrado","Plano","","Seco"],["32.b","Paquimé","Chihuahua","Adobe","Tierra apisonada","Plano","Paquimenses","Seco"],["32.c","Ciudad Juárez","Chihuahua","Adobe","Terrado","Plano","","Seco"],["33.a","Ramos Arizpe","Coahuila","Adobe","Terrado","Plano","","Seco"],["33.b","Ocampo","Coahuila","Adobe","Terrado","Plano","Nahuas","Seco"],["33.c","El nacimiento, Melchor","Coahuila","Horcones","Petate","Domo","Región Kikapú","Seco"],["34.a","Boxhuada","Hidalgo","Cactus","Penca de Maguey","2 aguas","Nahuas","Seco"],["34.b","Zapotlán","Hidalgo","Piedra","Terrado","Plano","","Seco"],["35","Mexticacán","Jalisco","Adobe","Terrado","Plano","Nahuas","Seco"],["36","Alaquines","San Luis Potosí","Piedra Adobe","Lámina metálica","1 pendiente 2 aguas","","Seco"],["37.a","Tehueco","Sinaloa","Adobe","Terrado","Plano","","Seco"],["37.b","El Conchal","Sinaloa","Adobe","Paja","Absidal","","Seco"],["37.c","Norte Culiacán","Sinaloa","Adobe","Terrado","Plano","","Seco"],["37.d","El Playón, Angostura","Sinaloa","Bahareque","Barro","Plano","","Seco"],["38.a","Álamos","Sonora","Adobe","Terrado","Plano","","Seco"],["38.b","Región Mayo","Sonora","Adobe Tapial Bahareque","Paja","1 pendiente 2 aguas","Mayos","Seco"],["39.a","Güémez","Tamaulipas","Adobe, piedra o sillar","Paja","2 aguas","","Seco"],["39.b","Soto La Marina","Tamaulipas","Adobe, piedra o sillar","Paja","2 aguas","","Seco"],["39.c","Narcizo Mendoza","Tamaulipas","Adobe, piedra o sillar","Paja","2 aguas","","Seco"]];
+
+const CL={'Tropical lluvioso':'#afa98a','Templado':'#5a5a5a','Seco':'#ffffff'};
+const L=[
+ {id:'relieve',n:'Relieve',leg:[['4000 m','#636363'],['3000','#767676'],['2000','#848484'],['1000','#9a9a9a'],['600','#b0b0b0'],['200','#c0c0c0'],['0','#e2e2e2']]},
+ {id:'clima',n:'Clima',leg:[['Seco','#ffffff'],['Templado','#5a5a5a'],['Tropical lluvioso','#afa98a']]},
+ {id:'vegetacion',n:'Vegetación',leg:[['Pastizales',SW[0]],['Matorrales',SW[1]],['Bosque',SW[2]],['Selva',SW[3]]]},
+ {id:'tipologias',n:'Tipologías',leg:[]}
+];
+const P=[
+ {n:'Relieve y clima',on:['relieve','clima'],t:'Las zonas más altas del país, sierras madres y valles centrales, coinciden con el clima templado; a menor altitud aparecen los climas cálidos y secos.'},
+ {n:'Relieve y vegetación',on:['relieve','vegetacion'],t:'Las zonas de menor altitud concentran las selvas, mientras que los bosques acompañan a las sierras.'},
+ {n:'Clima y vegetación',on:['clima','vegetacion'],t:'El clima templado reúne bosques de coníferas, encino y niebla; el tropical lluvioso, las selvas; el seco, matorrales y pastizales.'},
+ {n:'Clima y tipologías',on:['clima','tipologias'],t:'En cada clima se repiten materiales y técnicas: no por influencia cultural, sino por años de práctica y error para proteger el confort térmico.'}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const sw=v=>v.startsWith('data:')?`background-image:url(${v})`:`background:${v}`;
+$('layers').innerHTML=L.map(l=>`<div class="layer"><label class="sw"><input type="checkbox" id="chk-${l.id}">${l.n}</label>${l.leg.length?`<div class="leg">${l.leg.map(([a,c])=>`<span><i style="${sw(c)}"></i>${a}</span>`).join('')}</div>`:'<div class="leg"><span>Viviendas registradas en la tesis, numeradas</span></div>'}</div>`).join('');
+const set=(id,on)=>{$(id).classList.toggle('off',!on);$('chk-'+id).checked=on};
+L.forEach(l=>{set(l.id,!$(l.id).classList.contains('off'));$('chk-'+l.id).addEventListener('change',e=>{set(l.id,e.target.checked);mark(-1)})});
+$('pres').innerHTML=P.map((p,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${p.n}</button>`).join('');
+const mark=i=>{document.querySelectorAll('#pres button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===i)));$('note').textContent=i>=0?P[i].t:'Elige una comparación o combina las capas a tu gusto.'};
+$('pres').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=P[+b.dataset.i];L.forEach(l=>set(l.id,p.on.includes(l.id)));mark(+b.dataset.i)});
+mark(0);
+
+const by={};T.forEach(t=>(by[t[2]]=by[t[2]]||[]).push(t));
+const order=['Tropical lluvioso','Templado','Seco'];
+function show(name){
+  const list=by[name]||[];
+  const card=$('card');
+  if(!list.length){card.hidden=true;card.innerHTML='';return}
+  card.hidden=false;
+  let h=`<div class="lab">Estado</div><h2>${esc(name)}</h2>`;
+  {
+    h+=`<div class="lab">${list.length} ${list.length===1?'tipología registrada':'tipologías registradas'}</div>`;
+    order.forEach(c=>{const g=list.filter(t=>t[7]===c);if(!g.length)return;
+      h+=`<div class="cl"><span class="dot" style="background:${CL[c]}"></span>${esc(c)}</div>`+g.map(t=>`<div class="row"><b>${esc(t[0])}</b><div>${esc(t[1])}<small>Muros: ${esc(t[3])} · Techo: ${esc(t[4])} · Forma: ${esc(t[5])}${t[6]?' · '+esc(t[6]):''}</small></div></div>`).join('')});
+  }
+  $('card').innerHTML=h;
+}
+function hint(){$('card').hidden=false;$('card').innerHTML=`<div class="lab">Ficha</div><h2>Toca un estado</h2><p style="margin:0">Verás las viviendas tradicionales que registra la tesis en ese estado, con sus muros, techos y formas. En total son ${T.length} tipologías en ${Object.keys(by).length} estados.</p>`}
+
+fetch('estados.json').then(r=>r.json()).then(S=>{
+  const svg=$('states');
+  svg.innerHTML=S.map(s=>`<path class="st${by[s.n]?' has':''}" d="${esc(s.d)}" data-n="${esc(s.n)}" tabindex="0" role="button" aria-label="${esc(s.n)}"></path>`).join('');
+  const tip=$('tip'),map=$('map');
+  const pick=el=>{svg.querySelectorAll('.sel').forEach(p=>p.classList.remove('sel'));el.classList.add('sel');show(el.dataset.n)};
+  svg.addEventListener('click',e=>{const p=e.target.closest('.st');if(!p)return;e.preventDefault();if(p.classList.contains('sel')&&!$('card').hidden)return;pick(p)});
+  svg.addEventListener('mousedown',e=>{if(e.target.closest('.st'))e.preventDefault()});
+  svg.addEventListener('keydown',e=>{const p=e.target.closest('.st');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(p)}});
+  svg.addEventListener('pointermove',e=>{const p=e.target.closest('.st');if(!p||e.pointerType!=='mouse'){tip.hidden=true;return}const r=map.getBoundingClientRect();tip.hidden=false;tip.textContent=p.dataset.n+(by[p.dataset.n]?' · '+by[p.dataset.n].length:'');tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px'});
+  svg.addEventListener('pointerleave',()=>tip.hidden=true);
+  const first=svg.querySelector('[data-n="Oaxaca"]');if(first)pick(first);
+}).catch(()=>{hint();$('card').insertAdjacentHTML('beforeend','<p class="note">No se pudieron cargar los estados.</p>')});
+hint();
+
+const CT={'Tropical lluvioso':'Abarca las costas al sur del Trópico de Cáncer, el Istmo de Tehuantepec y el Sureste: alta humedad, temperaturas elevadas y lluvias todo el año. Predominan los muros de bahareque y adobe, y los techos de paja.','Templado':'Coincide con las zonas más altas: sierras madres Oriental y Occidental y valles centrales. Los muros de adobe y piedra retienen el calor, evitan su entrada en verano y su salida en invierno.','Seco':'Árido, con pocas lluvias y temperaturas extremas entre el día y la noche, sobre todo al norte del Trópico de Cáncer. Domina el adobe y el techo plano, por la escasez de lluvia y de madera.'};
+$('clims').innerHTML=order.map(c=>`<div><h3><span class="dot" style="background:${CL[c]}"></span>${c}</h3><p>${CT[c]}</p><p class="lab" style="margin-top:8px">${T.filter(t=>t[7]===c).length} tipologías</p></div>`).join('');
+}
+</script>
+</body>
+</html>
